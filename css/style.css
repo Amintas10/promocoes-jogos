@@ -122,3 +122,23 @@ body { animation: fundoZoom 20s ease-in-out infinite alternate; }
 @media (max-width: 380px) { main { grid-template-columns: 1fr; } }
 
 @media (max-width: 700px) { header { position: relative; padding-top: 4px; } header h1 { padding: 0 52px; } }
+
+/* Carrossel de destaques 90%+ */
+.carrossel { max-width: 1100px; margin: 0 auto 28px; }
+.carrossel-titulo { color: #fbbf24; font-size: 22px; margin-bottom: 10px; text-align: left; }
+.carrossel-palco { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px #00000088; border: 1px solid #fbbf2455; background: #0b1220; }
+.carrossel .slide { display: none; color: inherit; text-decoration: none; }
+.carrossel .slide.ativo { display: block; animation: surgir .4s ease both; }
+.carrossel .slide img { width: 100%; display: block; aspect-ratio: 460 / 215; object-fit: cover; }
+.slide-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 14px 18px; background: linear-gradient(90deg, #052e16, #0b1220); }
+.slide-info strong { font-size: clamp(17px, 3vw, 24px); color: #fff; }
+.slide-precos { display: flex; align-items: center; gap: 8px; }
+.slide-loja { color: #94a3b8; font-size: 13px; }
+.carrossel-btn { position: absolute; top: 42%; transform: translateY(-50%); width: 44px; height: 64px; border: 0; background: #00000088; color: #fff; font-size: 34px; cursor: pointer; }
+.carrossel-btn:hover { background: #22c55e; color: #052e16; }
+.carrossel-btn.anterior { left: 0; border-radius: 0 10px 10px 0; }
+.carrossel-btn.proximo { right: 0; border-radius: 10px 0 0 10px; }
+.carrossel-pontos { display: flex; justify-content: center; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+.carrossel .ponto { width: 10px; height: 10px; border-radius: 50%; border: 0; background: #475569; cursor: pointer; padding: 0; }
+.carrossel .ponto.ativo { background: #fbbf24; }
+@media (max-width: 700px) { .carrossel-titulo { font-size: 18px; } .slide-info { padding: 10px 12px; } .carrossel-btn { width: 36px; height: 52px; font-size: 28px; } }

@@ -255,6 +255,47 @@ $atualizado = date('d/m/Y H:i');
   </div>
 </header>
 
+<?php $destaques = array_slice(array_filter($jogos, fn($j) => $j['desconto'] >= 90 && $j['desconto'] < 100), 0, 12); ?>
+<?php if ($destaques): ?>
+<section class="carrossel" aria-label="Jogos em destaque com 90% ou mais de desconto">
+  <h2 class="carrossel-titulo">⭐ Destaques 90%+</h2>
+  <div class="carrossel-palco">
+    <?php foreach ($destaques as $i => $j): ?>
+    <a class="slide<?= $i === 0 ? ' ativo' : '' ?>" href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
+      <img src="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" onerror="this.onerror=null;this.src=this.src.replace('header.jpg','capsule_231x87.jpg')">
+      <span class="slide-info">
+        <strong><?= htmlspecialchars($j['nome']) ?></strong>
+        <span class="slide-precos"><span class="desconto top">-<?= $j['desconto'] ?>%</span><?php if ($j['antigo']): ?> <span class="antigo"><?= htmlspecialchars($j['antigo']) ?></span><?php endif; ?> <span class="novo"><?= htmlspecialchars($j['novo']) ?></span> <span class="slide-loja"><?= $j['loja'] === 'Epic' ? 'Epic Games' : $j['loja'] ?></span></span>
+      </span>
+    </a>
+    <?php endforeach; ?>
+    <button class="carrossel-btn anterior" type="button" aria-label="Destaque anterior">‹</button>
+    <button class="carrossel-btn proximo" type="button" aria-label="Próximo destaque">›</button>
+  </div>
+  <div class="carrossel-pontos">
+    <?php foreach ($destaques as $i => $j): ?><button type="button" class="ponto<?= $i === 0 ? ' ativo' : '' ?>" aria-label="Ir para destaque <?= $i + 1 ?>"></button><?php endforeach; ?>
+  </div>
+</section>
+<script>
+(function () {
+  const slides = document.querySelectorAll('.carrossel .slide');
+  const pontos = document.querySelectorAll('.carrossel .ponto');
+  if (slides.length < 2) return;
+  let atual = 0, timer;
+  function mostrar(i) {
+    atual = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => s.classList.toggle('ativo', k === atual));
+    pontos.forEach((p, k) => p.classList.toggle('ativo', k === atual));
+  }
+  function girar() { clearInterval(timer); timer = setInterval(() => mostrar(atual + 1), 4000); }
+  document.querySelector('.carrossel .anterior').addEventListener('click', () => { mostrar(atual - 1); girar(); });
+  document.querySelector('.carrossel .proximo').addEventListener('click', () => { mostrar(atual + 1); girar(); });
+  pontos.forEach((p, k) => p.addEventListener('click', () => { mostrar(k); girar(); }));
+  girar();
+})();
+</script>
+<?php endif; ?>
+
 <main id="lista">
 <?php if (!$jogos): ?>
   <p class="vazio">Não consegui falar com as lojas agora. Atualiza a página (F5) daqui a pouco.</p>

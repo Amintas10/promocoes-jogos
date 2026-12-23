@@ -11,7 +11,7 @@
 <body>
 <header>
   <h1>🎮 Promoções de Jogos</h1>
-  <p class="atualizado">Atualizado em 23/12/2026 16:32 • 610 ofertas</p>
+  <p class="atualizado">Atualizado em 23/12/2026 17:01 • 610 ofertas</p>
   <button id="copiar-link" type="button" style="margin-top:10px;background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer">🔗 Copiar link do site</button>
   <script>
   document.getElementById('copiar-link').addEventListener('click', async function () {
@@ -23,8 +23,7 @@
 
   <button id="menu-btn" type="button" aria-label="Abrir menu de categorias" aria-expanded="false">☰</button>
   <div class="abas" id="abas" role="tablist">
-    <button class="aba ativa" data-loja="todas">Todas</button>
-    <button class="aba" data-loja="Steam">Steam</button>
+    <button class="aba ativa" data-loja="Steam">Steam</button>
     <button class="aba" data-loja="Epic">Epic Games</button>
     <button class="aba" data-loja="GOG">GOG</button>
     <button class="aba aba-gratis" data-loja="Steam-gratis">🎁 Steam Grátis</button>
@@ -7991,7 +7990,7 @@ const filtro = document.getElementById('filtro');
 const ordem = document.getElementById('ordem');
 const lista = document.getElementById('lista');
 const semResultado = document.getElementById('sem-resultado');
-let lojaAtual = 'todas';
+let lojaAtual = 'Steam';
 
 const menuBtn = document.getElementById('menu-btn');
 const abas = document.getElementById('abas');

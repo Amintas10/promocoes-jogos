@@ -335,6 +335,7 @@ function aplicar() {
   cards.forEach(c => lista.appendChild(c));
 }
 [busca, filtro, ordem].forEach(el => el.addEventListener('input', aplicar));
+aplicar();
 
 // Promoções pagas da Epic: busca pelo navegador do visitante (a Epic bloqueia o servidor)
 (async () => {

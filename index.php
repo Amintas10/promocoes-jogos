@@ -305,7 +305,8 @@ $atualizado = date('d/m/Y H:i');
   <article class="jogo"<?= ($j['loja'] !== 'Steam' || $j['desconto'] >= 100 || $j['desconto'] <= 0) ? ' hidden' : '' ?> data-loja="<?= $j['loja'] ?>" data-nome="<?= htmlspecialchars(mb_strtolower($j['nome'])) ?>" data-desconto="<?= $j['desconto'] ?>" data-preco="<?= $j['precoCentavos'] ?>">
     <a href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
       <span class="loja loja-<?= strtolower($j['loja']) ?>"><?= $j['loja'] === 'Epic' ? 'Epic Games' : $j['loja'] ?></span>
-      <img src="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('header.jpg','capsule_231x87.jpg')">
+      <?php $imgCard = $j['imagem']; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mCard)) $imgCard = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mCard[1] . '/header.jpg'; ?>
+      <img src="<?= htmlspecialchars($imgCard) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('header.jpg','capsule_231x87.jpg')">
       <div class="info">
         <h2><?= htmlspecialchars($j['nome']) ?></h2>
         <div class="precos">

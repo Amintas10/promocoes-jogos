@@ -233,8 +233,7 @@ $atualizado = date('d/m/Y H:i');
 
   <button id="menu-btn" type="button" aria-label="Abrir menu de categorias" aria-expanded="false">☰</button>
   <div class="abas" id="abas" role="tablist">
-    <button class="aba ativa" data-loja="todas">Todas</button>
-    <button class="aba" data-loja="Steam">Steam</button>
+    <button class="aba ativa" data-loja="Steam">Steam</button>
     <button class="aba" data-loja="Epic">Epic Games</button>
     <button class="aba" data-loja="GOG">GOG</button>
     <button class="aba aba-gratis" data-loja="Steam-gratis">🎁 Steam Grátis</button>
@@ -290,7 +289,7 @@ const filtro = document.getElementById('filtro');
 const ordem = document.getElementById('ordem');
 const lista = document.getElementById('lista');
 const semResultado = document.getElementById('sem-resultado');
-let lojaAtual = 'todas';
+let lojaAtual = 'Steam';
 
 const menuBtn = document.getElementById('menu-btn');
 const abas = document.getElementById('abas');

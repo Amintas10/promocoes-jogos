@@ -260,7 +260,7 @@ $atualizado = date('d/m/Y H:i');
   <p class="vazio">Não consegui falar com as lojas agora. Atualiza a página (F5) daqui a pouco.</p>
 <?php endif; ?>
 <?php foreach ($jogos as $j): ?>
-  <article class="jogo" data-loja="<?= $j['loja'] ?>" data-nome="<?= htmlspecialchars(mb_strtolower($j['nome'])) ?>" data-desconto="<?= $j['desconto'] ?>" data-preco="<?= $j['precoCentavos'] ?>">
+  <article class="jogo"<?= ($j['loja'] !== 'Steam' || $j['desconto'] >= 100 || $j['desconto'] <= 0) ? ' hidden' : '' ?> data-loja="<?= $j['loja'] ?>" data-nome="<?= htmlspecialchars(mb_strtolower($j['nome'])) ?>" data-desconto="<?= $j['desconto'] ?>" data-preco="<?= $j['precoCentavos'] ?>">
     <a href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
       <span class="loja loja-<?= strtolower($j['loja']) ?>"><?= $j['loja'] === 'Epic' ? 'Epic Games' : $j['loja'] ?></span>
       <img src="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('header.jpg','capsule_231x87.jpg')">

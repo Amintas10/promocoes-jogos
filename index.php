@@ -261,8 +261,9 @@ $atualizado = date('d/m/Y H:i');
   <h2 class="carrossel-titulo">⭐ Destaques 90%+</h2>
   <div class="carrossel-palco">
     <?php foreach ($destaques as $i => $j): ?>
+    <?php $imgDestaque = $j['imagem']; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mApp)) $imgDestaque = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mApp[1] . '/library_hero.jpg'; ?>
     <a class="slide<?= $i === 0 ? ' ativo' : '' ?>" href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
-      <img src="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" onerror="this.onerror=null;this.src=this.src.replace('header.jpg','capsule_231x87.jpg')">
+      <img src="<?= htmlspecialchars($imgDestaque) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" onerror="this.onerror=null;this.src=this.src.replace('library_hero.jpg','header.jpg')">
       <span class="slide-info">
         <strong><?= htmlspecialchars($j['nome']) ?></strong>
         <span class="slide-precos"><span class="desconto top">-<?= $j['desconto'] ?>%</span><?php if ($j['antigo']): ?> <span class="antigo"><?= htmlspecialchars($j['antigo']) ?></span><?php endif; ?> <span class="novo"><?= htmlspecialchars($j['novo']) ?></span> <span class="slide-loja"><?= $j['loja'] === 'Epic' ? 'Epic Games' : $j['loja'] ?></span></span>

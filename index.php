@@ -255,15 +255,15 @@ $atualizado = date('d/m/Y H:i');
   </div>
 </header>
 
-<?php $destaques = array_filter($jogos, fn($j) => $j['desconto'] >= 90 && $j['desconto'] < 100); ?>
+<?php $destaques = array_values(array_filter($jogos, fn($j) => $j['desconto'] >= 90 && $j['desconto'] < 100)); ?>
 <?php if ($destaques): ?>
 <section class="carrossel" aria-label="Jogos em destaque com 90% ou mais de desconto">
   <h2 class="carrossel-titulo">⭐ Destaques 90%+</h2>
   <div class="carrossel-palco">
     <?php foreach ($destaques as $i => $j): ?>
-    <?php $imgDestaque = $j['imagem']; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mApp)) $imgDestaque = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mApp[1] . '/library_hero.jpg'; ?>
+    <?php $imgDestaque = $j['imagem']; $headerDestaque = ''; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mApp)) { $headerDestaque = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mApp[1] . '/header.jpg'; $imgDestaque = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mApp[1] . '/library_hero.jpg'; } ?>
     <a class="slide<?= $i === 0 ? ' ativo' : '' ?>" href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
-      <img src="<?= htmlspecialchars($imgDestaque) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" onerror="if(this.src.includes('capsule_616x353'))this.src=this.src.replace('capsule_616x353.jpg','capsule_231x87.jpg');else if(this.src.includes('capsule_231x87')&&this.dataset.header)this.src=this.dataset.header;else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
+      <img src="<?= htmlspecialchars($imgDestaque) ?>" data-header="<?= htmlspecialchars($headerDestaque) ?>" data-reserva="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" onerror="if(this.src.includes('library_hero')){var r=this.dataset.reserva||'';this.src=/capsule_[^/]+\.jpg/.test(r)?r.replace(/capsule_[^/?]+\.jpg/,'capsule_616x353.jpg').split('?')[0]:(this.dataset.header||r)}else if(this.src.includes('capsule_616x353'))this.src=this.src.replace('capsule_616x353.jpg','capsule_231x87.jpg');else if(this.src.includes('capsule_231x87')&&this.dataset.header)this.src=this.dataset.header;else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
       <span class="slide-info">
         <strong><?= htmlspecialchars($j['nome']) ?></strong>
         <span class="slide-precos"><span class="desconto top">-<?= $j['desconto'] ?>%</span><?php if ($j['antigo']): ?> <span class="antigo"><?= htmlspecialchars($j['antigo']) ?></span><?php endif; ?> <span class="novo"><?= htmlspecialchars($j['novo']) ?></span> <span class="slide-loja"><?= $j['loja'] === 'Epic' ? 'Epic Games' : $j['loja'] ?></span></span>

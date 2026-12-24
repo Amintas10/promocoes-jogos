@@ -291,7 +291,6 @@ usort($recentes, fn($a, $b) => ($b['primeiroVisto'] <=> $a['primeiroVisto']) ?: 
   <button id="copiar-link" type="button" style="margin-top:10px;background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer">🔗 Copiar link do site</button>
   <span id="idioma" style="margin-left:8px;white-space:nowrap"><button id="idioma-pt" type="button" style="margin-top:10px;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:999px 0 0 999px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer">PT</button><button id="idioma-en" type="button" style="margin-top:10px;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-left:0;border-radius:0 999px 999px 0;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer">EN</button></span>
   <button id="apoiar-pix" type="button" title="Copiar a chave Pix para apoiar o site" style="margin-top:10px;margin-left:8px;background:#0ea5e9;color:#082f49;border:0;border-radius:999px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer">💙 Apoie o site via Pix</button>
-  <p id="contador-visitas" style="margin:10px 0 0"><a href="https://hits.sh/amintas10.github.io/promocoes-jogos/" target="_blank" rel="noopener" title="Ver visitas do site"><img id="contador-img" alt="Visitas hoje / total" height="20" style="vertical-align:middle"></a></p>
   <script>
   function idiomaSite() {
     try { const salvo = localStorage.getItem('idioma-site'); if (salvo === 'en' || salvo === 'pt') return salvo; } catch (e) {}
@@ -308,13 +307,13 @@ usort($recentes, fn($a, $b) => ($b['primeiroVisto'] <=> $a['primeiroVisto']) ?: 
     catch (e) { prompt(idiomaSite() === 'en' ? 'Copy the Pix key:' : 'Copia a chave Pix:', chave); }
     setTimeout(() => this.textContent = idiomaSite() === 'en' ? '💙 Support the site via Pix' : '💙 Apoie o site via Pix', 2500);
   });
-  // Contador gratuito sem cadastro (Hits.sh): visitas de hoje / total.
-  // Só conta no site público, para abertura local/teste não inflar o número.
+  // GoatCounter: conta visitas só no site público (não no localhost/teste).
   if (location.hostname === 'amintas10.github.io') {
-    const rotulo = idiomaSite() === 'en' ? 'visits today / total' : 'visitas hoje / total';
-    document.getElementById('contador-img').src = 'https://hits.sh/amintas10.github.io/promocoes-jogos.svg?view=today-total&label=' + encodeURIComponent(rotulo) + '&color=22c55e&labelColor=1e293b';
-  } else {
-    document.getElementById('contador-visitas').hidden = true;
+    var gc = document.createElement('script');
+    gc.async = true;
+    gc.dataset.goatcounter = 'https://promocoes-jogos.goatcounter.com/count';
+    gc.src = '//gc.zgo.at/count.js';
+    document.head.appendChild(gc);
   }
   </script>
 

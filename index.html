@@ -8692,7 +8692,7 @@ setInterval(async () => {
     const m = t.match(/id="atualizado">([^<]+)</);
     if (m && versaoAtual && m[1] !== versaoAtual) location.reload();
   } catch (e) {}
-}, 60 * 1000);
+}, 3 * 60 * 1000);
 </script>
 <button id="topo" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Voltar ao topo">↑</button>
 <script>

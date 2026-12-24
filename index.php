@@ -547,7 +547,7 @@ aplicar();
   } catch (_) { /* se a Epic bloquear, ficam os grátis */ }
 })();
 
-// Atualiza sozinho a cada 5 minutos pra pegar promoção nova sem apertar F5
+// Atualiza sozinho a cada 3 minutos pra pegar promoção nova sem apertar F5
 const elAtualizado = document.getElementById('atualizado');
 const versaoAtual = elAtualizado ? 'Atualizado em ' + elAtualizado.dataset.data + ' • ' + elAtualizado.dataset.total + ' ofertas' : '';
 setInterval(async () => {
@@ -557,7 +557,7 @@ setInterval(async () => {
     const m = t.match(/id="atualizado">([^<]+)</);
     if (m && versaoAtual && m[1] !== versaoAtual) location.reload();
   } catch (e) {}
-}, 60 * 1000);
+}, 3 * 60 * 1000);
 </script>
 <button id="topo" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Voltar ao topo">↑</button>
 <script>

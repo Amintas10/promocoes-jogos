@@ -289,11 +289,18 @@ usort($recentes, fn($a, $b) => ($b['primeiroVisto'] <=> $a['primeiroVisto']) ?: 
   <h1>🎮 Promoções de Jogos</h1>
   <p class="atualizado" id="atualizado">Atualizado em <?= $atualizado ?> • <?= count($jogos) ?> ofertas</p>
   <button id="copiar-link" type="button" style="margin-top:10px;background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer">🔗 Copiar link do site</button>
+  <button id="apoiar-pix" type="button" title="Copiar a chave Pix para apoiar o site" style="margin-top:10px;margin-left:8px;background:#0ea5e9;color:#082f49;border:0;border-radius:999px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer">💙 Apoie o site via Pix</button>
   <script>
   document.getElementById('copiar-link').addEventListener('click', async function () {
     try { await navigator.clipboard.writeText(location.href); this.textContent = '✅ Link copiado!'; }
     catch (e) { prompt('Copia o link:', location.href); }
     setTimeout(() => this.textContent = '🔗 Copiar link do site', 2000);
+  });
+  document.getElementById('apoiar-pix').addEventListener('click', async function () {
+    const chave = 'jose14amintas@gmail.com';
+    try { await navigator.clipboard.writeText(chave); this.textContent = '✅ Chave Pix copiada!'; }
+    catch (e) { prompt('Copia a chave Pix:', chave); }
+    setTimeout(() => this.textContent = '💙 Apoie o site via Pix', 2500);
   });
   </script>
 

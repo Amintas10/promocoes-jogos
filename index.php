@@ -255,7 +255,7 @@ $atualizado = date('d/m/Y H:i');
   </div>
 </header>
 
-<?php $destaques = array_slice(array_filter($jogos, fn($j) => $j['desconto'] >= 90 && $j['desconto'] < 100), 0, 12); ?>
+<?php $destaques = array_filter($jogos, fn($j) => $j['desconto'] >= 90 && $j['desconto'] < 100); ?>
 <?php if ($destaques): ?>
 <section class="carrossel" aria-label="Jogos em destaque com 90% ou mais de desconto">
   <h2 class="carrossel-titulo">⭐ Destaques 90%+</h2>

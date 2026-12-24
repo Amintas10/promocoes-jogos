@@ -263,7 +263,7 @@ $atualizado = date('d/m/Y H:i');
     <?php foreach ($destaques as $i => $j): ?>
     <?php $imgDestaque = $j['imagem']; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mApp)) $imgDestaque = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mApp[1] . '/library_hero.jpg'; ?>
     <a class="slide<?= $i === 0 ? ' ativo' : '' ?>" href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
-      <img src="<?= htmlspecialchars($imgDestaque) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" onerror="this.onerror=null;this.src=this.src.replace('library_hero.jpg','header.jpg')">
+      <img src="<?= htmlspecialchars($imgDestaque) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" onerror="if(this.src.includes('capsule_616x353'))this.src=this.src.replace('capsule_616x353.jpg','capsule_231x87.jpg');else if(this.src.includes('capsule_231x87')&&this.dataset.header)this.src=this.dataset.header;else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
       <span class="slide-info">
         <strong><?= htmlspecialchars($j['nome']) ?></strong>
         <span class="slide-precos"><span class="desconto top">-<?= $j['desconto'] ?>%</span><?php if ($j['antigo']): ?> <span class="antigo"><?= htmlspecialchars($j['antigo']) ?></span><?php endif; ?> <span class="novo"><?= htmlspecialchars($j['novo']) ?></span> <span class="slide-loja"><?= $j['loja'] === 'Epic' ? 'Epic Games' : $j['loja'] ?></span></span>
@@ -305,8 +305,8 @@ $atualizado = date('d/m/Y H:i');
   <article class="jogo"<?= ($j['loja'] !== 'Steam' || $j['desconto'] >= 100 || $j['desconto'] <= 0) ? ' hidden' : '' ?> data-loja="<?= $j['loja'] ?>" data-nome="<?= htmlspecialchars(mb_strtolower($j['nome'])) ?>" data-desconto="<?= $j['desconto'] ?>" data-preco="<?= $j['precoCentavos'] ?>">
     <a href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
       <span class="loja loja-<?= strtolower($j['loja']) ?>"><?= $j['loja'] === 'Epic' ? 'Epic Games' : $j['loja'] ?></span>
-      <?php $imgCard = $j['imagem']; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mCard)) $imgCard = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mCard[1] . '/header.jpg'; ?>
-      <img src="<?= htmlspecialchars($imgCard) ?>" data-reserva="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" loading="lazy" onerror="if(this.src.includes('/header.jpg')&&this.dataset.reserva){var r=this.dataset.reserva;this.src=r.includes('capsule_616')?r:r.replace(/capsule_[^/]+\.jpg/,'capsule_231x87.jpg')}else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
+      <?php $imgCard = $j['imagem']; $headerCard = ''; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mCard)) { $headerCard = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mCard[1] . '/header.jpg'; $imgCard = preg_match('#/apps/\d+/[a-f0-9]{20,}/capsule#', $j['imagem']) ? preg_replace('#capsule_[^/?]+\.jpg#', 'capsule_616x353.jpg', strtok($j['imagem'], '?')) : $headerCard; } ?>
+      <img src="<?= htmlspecialchars($imgCard) ?>" data-header="<?= htmlspecialchars($headerCard) ?>" data-reserva="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" loading="lazy" onerror="if(this.src.includes('/header.jpg')&&this.dataset.reserva){var r=this.dataset.reserva;this.src=r.includes('capsule_616')?r:r.replace(/capsule_[^/]+\.jpg/,'capsule_231x87.jpg')}else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
       <div class="info">
         <h2><?= htmlspecialchars($j['nome']) ?></h2>
         <div class="precos">

@@ -8048,6 +8048,8 @@ function aplicar() {
   cards.forEach(c => lista.appendChild(c));
 }
 [busca, filtro, ordem].forEach(el => el.addEventListener('input', aplicar));
+const buscaUrl = new URLSearchParams(location.search).get('busca');
+if (buscaUrl) busca.value = buscaUrl;
 aplicar();
 
 // Promoções pagas da Epic: busca pelo navegador do visitante (a Epic bloqueia o servidor)

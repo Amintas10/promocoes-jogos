@@ -154,10 +154,12 @@ foreach ($epic['data']['Catalog']['searchStore']['elements'] ?? [] as $e) {
         if (in_array($img['type'], ['OfferImageWide', 'Thumbnail', 'DieselStoreFrontWide'])) { $imagem = $img['url']; break; }
     }
     $slug = $e['catalogNs']['mappings'][0]['pageSlug'] ?? ($e['productSlug'] ?? '');
+    if (!is_string($slug) || !preg_match('/^[a-z0-9][a-z0-9\-_\/]*$/i', $slug)) $slug = '';
     $jogos[] = [
         'loja' => 'Epic', 'nome' => $e['title'] . ($gratisAgora ? '' : ' (grátis em breve)'),
         'imagem' => $imagem,
-        'link' => $slug ? 'https://store.epicgames.com/pt-BR/p/' . $slug : 'https://store.epicgames.com/pt-BR/free-games',
+        // Jogo misterioso/em breve ainda não tem página própria: cai na página de jogos grátis da Epic (com a contagem)
+        'link' => ($gratisAgora && $slug) ? 'https://store.epicgames.com/pt-BR/p/' . $slug : 'https://store.epicgames.com/pt-BR/free-games',
         'desconto' => 100, 'antigo' => '', 'novo' => $gratisAgora ? 'Grátis' : 'Em breve grátis',
         'precoCentavos' => 0,
     ];

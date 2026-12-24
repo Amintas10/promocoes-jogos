@@ -287,20 +287,25 @@ usort($recentes, fn($a, $b) => ($b['primeiroVisto'] <=> $a['primeiroVisto']) ?: 
 <body>
 <header>
   <h1>🎮 Promoções de Jogos</h1>
-  <p class="atualizado" id="atualizado">Atualizado em <?= $atualizado ?> • <?= count($jogos) ?> ofertas</p>
+  <p class="atualizado" id="atualizado" data-data="<?= $atualizado ?>" data-total="<?= count($jogos) ?>">Atualizado em <?= $atualizado ?> • <?= count($jogos) ?> ofertas</p>
   <button id="copiar-link" type="button" style="margin-top:10px;background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer">🔗 Copiar link do site</button>
+  <span id="idioma" style="margin-left:8px;white-space:nowrap"><button id="idioma-pt" type="button" style="margin-top:10px;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:999px 0 0 999px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer">PT</button><button id="idioma-en" type="button" style="margin-top:10px;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-left:0;border-radius:0 999px 999px 0;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer">EN</button></span>
   <button id="apoiar-pix" type="button" title="Copiar a chave Pix para apoiar o site" style="margin-top:10px;margin-left:8px;background:#0ea5e9;color:#082f49;border:0;border-radius:999px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer">💙 Apoie o site via Pix</button>
   <script>
+  function idiomaSite() {
+    try { const salvo = localStorage.getItem('idioma-site'); if (salvo === 'en' || salvo === 'pt') return salvo; } catch (e) {}
+    return (navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'pt';
+  }
   document.getElementById('copiar-link').addEventListener('click', async function () {
-    try { await navigator.clipboard.writeText(location.href); this.textContent = '✅ Link copiado!'; }
-    catch (e) { prompt('Copia o link:', location.href); }
-    setTimeout(() => this.textContent = '🔗 Copiar link do site', 2000);
+    try { await navigator.clipboard.writeText(location.href); this.textContent = idiomaSite() === 'en' ? '✅ Link copied!' : '✅ Link copiado!'; }
+    catch (e) { prompt(idiomaSite() === 'en' ? 'Copy the link:' : 'Copia o link:', location.href); }
+    setTimeout(() => this.textContent = idiomaSite() === 'en' ? '🔗 Copy site link' : '🔗 Copiar link do site', 2000);
   });
   document.getElementById('apoiar-pix').addEventListener('click', async function () {
     const chave = 'jose14amintas@gmail.com';
-    try { await navigator.clipboard.writeText(chave); this.textContent = '✅ Chave Pix copiada!'; }
-    catch (e) { prompt('Copia a chave Pix:', chave); }
-    setTimeout(() => this.textContent = '💙 Apoie o site via Pix', 2500);
+    try { await navigator.clipboard.writeText(chave); this.textContent = idiomaSite() === 'en' ? '✅ Pix key copied!' : '✅ Chave Pix copiada!'; }
+    catch (e) { prompt(idiomaSite() === 'en' ? 'Copy the Pix key:' : 'Copia a chave Pix:', chave); }
+    setTimeout(() => this.textContent = idiomaSite() === 'en' ? '💙 Support the site via Pix' : '💙 Apoie o site via Pix', 2500);
   });
   </script>
 
@@ -335,7 +340,7 @@ usort($recentes, fn($a, $b) => ($b['primeiroVisto'] <=> $a['primeiroVisto']) ?: 
   <div class="carrossel-palco">
     <?php foreach ($destaques as $i => $j): ?>
     <?php $imgDestaque = $j['imagem']; $headerDestaque = ''; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mApp)) { $headerDestaque = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mApp[1] . '/header.jpg'; $imgDestaque = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mApp[1] . '/library_hero.jpg'; } ?>
-    <a class="slide<?= $i === 0 ? ' ativo' : '' ?>" href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
+    <a class="slide<?= $i === 0 ? ' ativo' : '' ?>" data-preco="<?= $j['precoCentavos'] ?>" href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
       <img src="<?= htmlspecialchars($imgDestaque) ?>" data-header="<?= htmlspecialchars($headerDestaque) ?>" data-reserva="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" onerror="if(this.src.includes('library_hero')){var r=this.dataset.reserva||'';this.src=/capsule_[^/]+\.jpg/.test(r)?r.replace(/capsule_[^/?]+\.jpg/,'capsule_616x353.jpg').split('?')[0]:(this.dataset.header||r)}else if(this.src.includes('capsule_616x353'))this.src=this.src.replace('capsule_616x353.jpg','capsule_231x87.jpg');else if(this.src.includes('capsule_231x87')&&this.dataset.header)this.src=this.dataset.header;else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
       <span class="slide-info">
         <strong><?= htmlspecialchars($j['nome']) ?></strong>
@@ -358,7 +363,7 @@ usort($recentes, fn($a, $b) => ($b['primeiroVisto'] <=> $a['primeiroVisto']) ?: 
   <div class="carrossel-palco">
     <?php foreach ($recentes as $i => $j): ?>
     <?php $imgRec = $j['imagem']; $headerRec = ''; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mRec)) { $headerRec = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mRec[1] . '/header.jpg'; $imgRec = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mRec[1] . '/library_hero.jpg'; } ?>
-    <a class="slide<?= $i === 0 ? ' ativo' : '' ?>" data-expira="<?= $j['primeiroVisto'] + 600 ?>" href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
+    <a class="slide<?= $i === 0 ? ' ativo' : '' ?>" data-preco="<?= $j['precoCentavos'] ?>" data-expira="<?= $j['primeiroVisto'] + 600 ?>" href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
       <img src="<?= htmlspecialchars($imgRec) ?>" data-header="<?= htmlspecialchars($headerRec) ?>" data-reserva="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" onerror="if(this.src.includes('library_hero')){var r=this.dataset.reserva||'';this.src=/capsule_[^/]+\.jpg/.test(r)?r.replace(/capsule_[^/?]+\.jpg/,'capsule_616x353.jpg').split('?')[0]:(this.dataset.header||r)}else if(this.src.includes('capsule_616x353'))this.src=this.src.replace('capsule_616x353.jpg','capsule_231x87.jpg');else if(this.src.includes('capsule_231x87')&&this.dataset.header)this.src=this.dataset.header;else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
       <span class="slide-info">
         <strong><?= htmlspecialchars($j['nome']) ?></strong>
@@ -517,7 +522,7 @@ aplicar();
     const dados = await resp.json();
     const elementos = dados?.data?.Catalog?.searchStore?.elements || [];
     const jaTem = new Set([...document.querySelectorAll('.jogo[data-loja="Epic"] h2')].map(h => h.textContent.trim()));
-    const fmt = c => c === 0 ? 'Grátis' : 'R$ ' + (c/100).toFixed(2).replace('.', ',');
+    const fmt = c => c === 0 ? (idiomaSite() === 'en' ? 'Free' : 'Grátis') : 'R$ ' + (c/100).toFixed(2).replace('.', ',');
     for (const e of elementos) {
       const tp = e.price?.totalPrice;
       if (!tp || !tp.originalPrice || tp.discountPrice >= tp.originalPrice || jaTem.has(e.title)) continue;
@@ -543,7 +548,8 @@ aplicar();
 })();
 
 // Atualiza sozinho a cada 5 minutos pra pegar promoção nova sem apertar F5
-const versaoAtual = document.getElementById('atualizado')?.textContent || '';
+const elAtualizado = document.getElementById('atualizado');
+const versaoAtual = elAtualizado ? 'Atualizado em ' + elAtualizado.dataset.data + ' • ' + elAtualizado.dataset.total + ' ofertas' : '';
 setInterval(async () => {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), {cache: 'no-store'});
@@ -554,6 +560,93 @@ setInterval(async () => {
 }, 60 * 1000);
 </script>
 <button id="topo" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Voltar ao topo">↑</button>
+<script>
+// Botão PT/EN (24/12/2026): site para brasileiro e estrangeiro.
+// Primeira visita segue o idioma do navegador; a escolha fica salva.
+(function () {
+  const TAXA_USD = 5.5; // R$ por US$, só para mostrar valor aproximado em EN
+  const textos = {
+    pt: { titulo: 'Promoções de Jogos — Steam, Epic e GOG em tempo real', h1: '🎮 Promoções de Jogos',
+      atualizado: (d, n) => 'Atualizado em ' + d + ' • ' + n + ' ofertas',
+      copiar: '🔗 Copiar link do site', pix: '💙 Apoie o site via Pix', pixTitle: 'Copiar a chave Pix para apoiar o site',
+      menu: 'Abrir menu de categorias', gratis: 'Grátis', busca: 'Buscar jogo...', filtro: 'Filtrar por desconto', ordem: 'Ordenar',
+      opcoes: ['Todos os descontos', '50% ou mais', '75% ou mais', 'Maior desconto', 'Menor preço', 'Nome (A-Z)'],
+      destaques: '⭐ Destaques 90%+', recentes: '🆕 Jogos recentes em promoções', novo: 'Novo',
+      vazioLoja: 'Não consegui falar com as lojas agora. Atualiza a página (F5) daqui a pouco.',
+      semResultado: 'Nenhum jogo encontrado com esse filtro.',
+      rodape1: 'Feito por José Amintas • Preços e descontos direto das lojas, podem mudar a qualquer momento.',
+      rodape2: 'Site independente, sem ligação com Valve, Epic Games ou GOG. Steam, Epic Games e GOG são marcas de suas respectivas empresas.',
+      topo: 'Voltar ao topo' },
+    en: { titulo: 'Game Deals — Steam, Epic and GOG in real time', h1: '🎮 Game Deals',
+      atualizado: (d, n) => 'Updated on ' + d + ' • ' + n + ' deals',
+      copiar: '🔗 Copy site link', pix: '💙 Support the site via Pix', pixTitle: 'Copy the Pix key to support the site',
+      menu: 'Open categories menu', gratis: 'Free', busca: 'Search games...', filtro: 'Filter by discount', ordem: 'Sort by',
+      opcoes: ['All discounts', '50% or more', '75% or more', 'Biggest discount', 'Lowest price', 'Name (A-Z)'],
+      destaques: '⭐ 90%+ Highlights', recentes: '🆕 Recently added deals', novo: 'New',
+      vazioLoja: "Couldn't reach the stores right now. Refresh the page (F5) in a bit.",
+      semResultado: 'No games found with this filter.',
+      rodape1: 'Made by José Amintas • Prices and discounts straight from the stores, they can change at any time.',
+      rodape2: 'Independent site, not affiliated with Valve, Epic Games or GOG. Steam, Epic Games and GOG are trademarks of their respective companies.',
+      topo: 'Back to top' }
+  };
+  function traduzirPreco(el, lang) {
+    if (!el.dataset.pt) el.dataset.pt = el.textContent;
+    const pt = el.dataset.pt;
+    if (lang === 'pt') { el.textContent = pt; return; }
+    if (pt === 'Grátis') { el.textContent = 'Free'; return; }
+    if (pt === 'Em breve grátis') { el.textContent = 'Free soon'; return; }
+    if (pt === 'Em breve') { el.textContent = 'Coming soon'; return; }
+    const dono = el.closest('[data-preco]');
+    const centavos = dono ? parseInt(dono.dataset.preco, 10) : 0;
+    el.textContent = pt + (centavos > 0 ? ' (≈ US$ ' + (centavos / 100 / TAXA_USD).toFixed(2) + ')' : '');
+  }
+  function aplicarIdioma(lang) {
+    const t = textos[lang];
+    document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+    document.title = t.titulo;
+    document.querySelector('header h1').textContent = t.h1;
+    const at = document.getElementById('atualizado');
+    at.textContent = t.atualizado(at.dataset.data, at.dataset.total);
+    document.getElementById('copiar-link').textContent = t.copiar;
+    const pix = document.getElementById('apoiar-pix');
+    pix.textContent = t.pix; pix.title = t.pixTitle;
+    document.getElementById('menu-btn').setAttribute('aria-label', t.menu);
+    document.querySelectorAll('.aba-gratis').forEach(a => a.textContent = '🎁 ' + a.dataset.loja.replace('-gratis', '').replace('Epic', 'Epic Games') + ' ' + t.gratis);
+    const busca = document.getElementById('busca');
+    busca.placeholder = t.busca; busca.setAttribute('aria-label', t.busca.replace('...', ''));
+    document.getElementById('filtro').setAttribute('aria-label', t.filtro);
+    document.getElementById('ordem').setAttribute('aria-label', t.ordem);
+    document.querySelectorAll('#filtro option, #ordem option').forEach((o, i) => o.textContent = t.opcoes[i]);
+    const titD = document.querySelector('.carrossel:not(.carrossel-recentes) .carrossel-titulo');
+    if (titD) titD.textContent = t.destaques;
+    const titR = document.querySelector('.recentes-titulo');
+    if (titR) titR.textContent = t.recentes;
+    document.querySelectorAll('.selo-novo, .selo-novo-slide').forEach(el => el.textContent = t.novo);
+    document.querySelectorAll('.precos .novo, .slide-precos .novo').forEach(el => traduzirPreco(el, lang));
+    document.querySelectorAll('.jogo h2, .slide strong').forEach(el => {
+      if (!el.dataset.pt) el.dataset.pt = el.textContent;
+      el.textContent = lang === 'en' ? el.dataset.pt.replace(' (grátis em breve)', ' (free soon)') : el.dataset.pt;
+    });
+    const vazio = document.querySelector('main .vazio');
+    if (vazio) vazio.textContent = t.vazioLoja;
+    document.getElementById('sem-resultado').textContent = t.semResultado;
+    const rodapes = document.querySelectorAll('footer p');
+    if (rodapes[0]) rodapes[0].textContent = t.rodape1;
+    if (rodapes[1]) rodapes[1].textContent = t.rodape2;
+    document.getElementById('topo').title = t.topo;
+    [['idioma-pt', 'pt'], ['idioma-en', 'en']].forEach(([id, l]) => {
+      const b = document.getElementById(id);
+      b.style.background = l === lang ? '#22c55e' : '#1e293b';
+      b.style.color = l === lang ? '#052e16' : '#e2e8f0';
+    });
+    try { localStorage.setItem('idioma-site', lang); } catch (e) {}
+  }
+  document.getElementById('idioma-pt').addEventListener('click', () => aplicarIdioma('pt'));
+  document.getElementById('idioma-en').addEventListener('click', () => aplicarIdioma('en'));
+  aplicarIdioma(idiomaSite());
+})();
+</script>
+
 <script type="application/json" id="ofertas-estado"><?= json_encode($estado, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
 </body>
 </html>

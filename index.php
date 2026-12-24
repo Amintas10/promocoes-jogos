@@ -22,6 +22,46 @@ function preco($centavos) {
     return 'R$ ' . number_format($centavos / 100, 2, ',', '.');
 }
 
+// ---------- Jogos recentes em promoções ----------
+// Cada oferta tem uma chave (loja + link). A lista de chaves com a data em que
+// cada uma apareceu pela primeira vez vai embutida no index.html gerado
+// (script#ofertas-estado), então a próxima geração sabe o que já estava na
+// lista e destaca só o que entrou recentemente (últimas 48 horas).
+function chaveJogo($j) {
+    return $j['loja'] . '|' . rtrim(trim($j['link']), '/');
+}
+
+function estadoDaPagina($html, $agora) {
+    if (!$html) return null;
+    if (preg_match('#<script type="application/json" id="ofertas-estado">(.*?)</script>#s', $html, $m)) {
+        $estado = json_decode($m[1], true);
+        if (is_array($estado) && $estado) return $estado;
+    }
+    // Página antiga, sem o estado embutido: usa os cards dela como base,
+    // marcando todos como antigos para não destacar a lista inteira na estreia.
+    if (preg_match_all('#<article class="jogo"[^>]*data-loja="([^"]+)"[^>]*>\s*<a href="([^"]+)"#s', $html, $cards, PREG_SET_ORDER)) {
+        $estado = [];
+        foreach ($cards as $c) {
+            $estado[$c[1] . '|' . rtrim(html_entity_decode($c[2], ENT_QUOTES, 'UTF-8'), '/')] = $agora - 3 * 86400;
+        }
+        if ($estado) return $estado;
+    }
+    return null;
+}
+
+function estadoAnterior($agora) {
+    $local = __DIR__ . '/index.html';
+    if (file_exists($local) && filesize($local) > 0) {
+        $estado = estadoDaPagina(@file_get_contents($local), $agora);
+        if ($estado) return $estado;
+    }
+    // No GitHub Actions o index.html é truncado antes do PHP rodar
+    // (php index.php > index.html), então busca a versão publicada no ar.
+    $ctx = stream_context_create(['http' => ['timeout' => 8, 'header' => "User-Agent: Mozilla/5.0\r\n"]]);
+    $html = @file_get_contents('https://amintas10.github.io/promocoes-jogos/', false, $ctx);
+    return estadoDaPagina($html, $agora);
+}
+
 $jogos = [];
 
 // ---------- STEAM ----------
@@ -207,6 +247,27 @@ foreach ($gogF2P['products'] ?? [] as $p) {
 
 usort($jogos, fn($a, $b) => $b['desconto'] <=> $a['desconto']);
 $atualizado = date('d/m/Y H:i');
+
+// Marca o que entrou recentemente: compara com a lista da geração anterior.
+// Sem base anterior, nada é marcado como novo (não destaca a lista inteira).
+$agora = time();
+$estadoAnterior = estadoAnterior($agora);
+$estado = $estadoAnterior ?? [];
+foreach ($jogos as &$j) {
+    $chave = chaveJogo($j);
+    if (!isset($estado[$chave])) {
+        $estado[$chave] = $estadoAnterior ? $agora : $agora - 3 * 86400;
+    }
+    $j['novoNaLista'] = $j['desconto'] > 0 && ($agora - (int)$estado[$chave]) < 48 * 3600;
+    $j['primeiroVisto'] = (int)$estado[$chave];
+}
+unset($j);
+// Esquece ofertas que saíram há mais de 30 dias (se voltarem, contam como novas).
+foreach ($estado as $chave => $quando) {
+    if ($agora - (int)$quando > 30 * 86400) unset($estado[$chave]);
+}
+$recentes = array_values(array_filter($jogos, fn($j) => $j['novoNaLista']));
+usort($recentes, fn($a, $b) => ($b['primeiroVisto'] <=> $a['primeiroVisto']) ?: ($b['desconto'] <=> $a['desconto']));
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -216,7 +277,7 @@ $atualizado = date('d/m/Y H:i');
 <title>Promoções de Jogos — Steam, Epic e GOG em tempo real</title>
 <meta name="description" content="Jogos em promoção na Steam, Epic Games e GOG, com preço em reais e desconto, atualizados direto das lojas.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261224">
 </head>
 <body>
 <header>
@@ -254,6 +315,34 @@ $atualizado = date('d/m/Y H:i');
     </select>
   </div>
 </header>
+
+<?php if ($recentes): ?>
+<section class="recentes" aria-label="Jogos recentes em promoções">
+  <h2 class="recentes-titulo">🆕 Jogos recentes em promoções</h2>
+  <p class="recentes-sub">Entraram em promoção nas últimas 48 horas na Steam, Epic Games ou GOG.</p>
+  <div class="recentes-grade">
+  <?php foreach (array_slice($recentes, 0, 24) as $j): ?>
+    <article class="jogo-recente">
+      <a href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
+        <span class="loja loja-<?= strtolower($j['loja']) ?>"><?= $j['loja'] === 'Epic' ? 'Epic Games' : $j['loja'] ?></span>
+        <span class="selo-novo">Novo</span>
+        <?php $imgRec = $j['imagem']; $headerRec = ''; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mRec)) { $headerRec = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mRec[1] . '/header.jpg'; $imgRec = preg_match('#/apps/\d+/[a-f0-9]{20,}/capsule#', $j['imagem']) ? preg_replace('#capsule_[^/?]+\.jpg#', 'capsule_616x353.jpg', strtok($j['imagem'], '?')) : 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mRec[1] . '/library_hero.jpg'; } ?>
+        <img src="<?= htmlspecialchars($imgRec) ?>" data-header="<?= htmlspecialchars($headerRec) ?>" data-reserva="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" loading="lazy" onerror="if(this.src.includes('library_hero')){var r=this.dataset.reserva||'';this.src=/capsule_[^/]+\.jpg/.test(r)?r.replace(/capsule_[^/?]+\.jpg/,'capsule_616x353.jpg').split('?')[0]:(this.dataset.header||r)}else if(this.src.includes('capsule_616x353'))this.src=this.src.replace('capsule_616x353.jpg','capsule_231x87.jpg');else if(this.src.includes('capsule_231x87')&&this.dataset.header)this.src=this.dataset.header;else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
+        <div class="info">
+          <h2><?= htmlspecialchars($j['nome']) ?></h2>
+          <div class="precos">
+            <span class="desconto<?= $j['desconto'] >= 90 && $j['desconto'] < 100 ? ' top' : '' ?>">-<?= $j['desconto'] ?>%</span>
+            <?php if ($j['antigo']): ?><span class="antigo"><?= htmlspecialchars($j['antigo']) ?></span><?php endif; ?>
+            <span class="novo"><?= htmlspecialchars($j['novo']) ?></span>
+          </div>
+        </div>
+      </a>
+    </article>
+  <?php endforeach; ?>
+  </div>
+  <?php if (count($recentes) > 24): ?><p class="recentes-sub">E mais <?= count($recentes) - 24 ?> jogos novos nas abas das lojas, marcados com o selo Novo.</p><?php endif; ?>
+</section>
+<?php endif; ?>
 
 <?php $destaques = array_values(array_filter($jogos, fn($j) => $j['desconto'] >= 90 && $j['desconto'] < 100)); ?>
 <?php if ($destaques): ?>
@@ -305,6 +394,7 @@ $atualizado = date('d/m/Y H:i');
   <article class="jogo"<?= ($j['loja'] !== 'Steam' || $j['desconto'] >= 100 || $j['desconto'] <= 0) ? ' hidden' : '' ?> data-loja="<?= $j['loja'] ?>" data-nome="<?= htmlspecialchars(mb_strtolower($j['nome'])) ?>" data-desconto="<?= $j['desconto'] ?>" data-preco="<?= $j['precoCentavos'] ?>">
     <a href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
       <span class="loja loja-<?= strtolower($j['loja']) ?>"><?= $j['loja'] === 'Epic' ? 'Epic Games' : $j['loja'] ?></span>
+      <?php if (!empty($j['novoNaLista'])): ?><span class="selo-novo">Novo</span><?php endif; ?>
       <?php $imgCard = $j['imagem']; $headerCard = ''; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mCard)) { $headerCard = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mCard[1] . '/header.jpg'; $imgCard = preg_match('#/apps/\d+/[a-f0-9]{20,}/capsule#', $j['imagem']) ? preg_replace('#capsule_[^/?]+\.jpg#', 'capsule_616x353.jpg', strtok($j['imagem'], '?')) : 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mCard[1] . '/library_hero.jpg'; } ?>
       <img src="<?= htmlspecialchars($imgCard) ?>" data-header="<?= htmlspecialchars($headerCard) ?>" data-reserva="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" loading="lazy" onerror="if(this.src.includes('library_hero')){var r=this.dataset.reserva||'';this.src=/capsule_[^/]+\.jpg/.test(r)?r.replace(/capsule_[^/?]+\.jpg/,'capsule_616x353.jpg').split('?')[0]:(this.dataset.header||r)}else if(this.src.includes('capsule_616x353'))this.src=this.src.replace('capsule_616x353.jpg','capsule_231x87.jpg');else if(this.src.includes('capsule_231x87')&&this.dataset.header)this.src=this.dataset.header;else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
       <div class="info">
@@ -440,5 +530,6 @@ setInterval(async () => {
 }, 60 * 1000);
 </script>
 <button id="topo" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Voltar ao topo">↑</button>
+<script type="application/json" id="ofertas-estado"><?= json_encode($estado, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
 </body>
 </html>

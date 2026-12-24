@@ -142,3 +142,27 @@ body { animation: fundoZoom 20s ease-in-out infinite alternate; }
 .carrossel .ponto { width: 10px; height: 10px; border-radius: 50%; border: 0; background: #475569; cursor: pointer; padding: 0; }
 .carrossel .ponto.ativo { background: #fbbf24; }
 @media (max-width: 700px) { .carrossel-titulo { font-size: 18px; } .slide-info { padding: 10px 12px; } .carrossel-btn { width: 36px; height: 52px; font-size: 28px; } }
+
+/* Jogos recentes em promoções (entraram nas últimas 48h) */
+.recentes { max-width: 1500px; margin: 0 auto 28px; }
+.recentes-titulo { color: #4ade80; font-size: 22px; margin-bottom: 4px; text-align: left; }
+.recentes-sub { color: #94a3b8; font-size: 14px; margin-bottom: 14px; }
+.recentes-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.jogo-recente {
+  position: relative; background: #ffffff10; border: 1px solid #22c55e88; border-radius: 14px;
+  overflow: hidden; transition: transform .2s, box-shadow .2s; animation: surgir .4s ease both;
+  box-shadow: 0 0 0 1px #22c55e33, 0 6px 18px #22c55e22;
+}
+.jogo-recente:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 8px 24px #22c55e55; }
+.jogo-recente a { color: inherit; text-decoration: none; display: flex; flex-direction: column; height: 100%; }
+.jogo-recente img { width: 100%; display: block; aspect-ratio: 460 / 215; object-fit: cover; }
+.selo-novo {
+  position: absolute; top: 8px; right: 8px; z-index: 1;
+  padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  background: #22c55e; color: #052e16; text-transform: uppercase; letter-spacing: .04em;
+}
+@media (max-width: 700px) {
+  .recentes-titulo { font-size: 18px; }
+  .recentes-grade { grid-template-columns: 1fr 1fr; gap: 10px; }
+}
+@media (max-width: 380px) { .recentes-grade { grid-template-columns: 1fr; } }

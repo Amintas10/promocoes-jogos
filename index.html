@@ -8096,7 +8096,17 @@ function aplicar() {
 }
 [busca, filtro, ordem].forEach(el => el.addEventListener('input', aplicar));
 const buscaUrl = new URLSearchParams(location.search).get('busca');
-if (buscaUrl) busca.value = buscaUrl;
+if (buscaUrl) {
+  busca.value = buscaUrl;
+  const termoUrl = buscaUrl.trim().toLowerCase();
+  const achados = [...document.querySelectorAll('.jogo')].filter(c => c.dataset.nome.includes(termoUrl));
+  const naAbaAtual = achados.some(c => c.dataset.loja === 'Steam' && parseInt(c.dataset.desconto, 10) > 0 && parseInt(c.dataset.desconto, 10) < 100);
+  if (achados.length && !naAbaAtual) {
+    const alvo = achados[0];
+    lojaAtual = alvo.dataset.loja + (parseInt(alvo.dataset.desconto, 10) >= 100 ? '-gratis' : '');
+    document.querySelectorAll('.aba').forEach(a => a.classList.toggle('ativa', a.dataset.loja === lojaAtual));
+  }
+}
 aplicar();
 
 // Promoções pagas da Epic: busca pelo navegador do visitante (a Epic bloqueia o servidor)

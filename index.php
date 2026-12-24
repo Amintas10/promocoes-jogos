@@ -306,7 +306,7 @@ $atualizado = date('d/m/Y H:i');
     <a href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
       <span class="loja loja-<?= strtolower($j['loja']) ?>"><?= $j['loja'] === 'Epic' ? 'Epic Games' : $j['loja'] ?></span>
       <?php $imgCard = $j['imagem']; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mCard)) $imgCard = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mCard[1] . '/header.jpg'; ?>
-      <img src="<?= htmlspecialchars($imgCard) ?>" data-reserva="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" loading="lazy" onerror="if(this.src.includes('header.jpg'))this.src=this.src.replace('header.jpg','capsule_616x353.jpg');else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
+      <img src="<?= htmlspecialchars($imgCard) ?>" data-reserva="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" loading="lazy" onerror="if(this.src.includes('/header.jpg')&&this.dataset.reserva){var r=this.dataset.reserva;this.src=r.includes('capsule_616')?r:r.replace(/capsule_[^/]+\.jpg/,'capsule_231x87.jpg')}else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
       <div class="info">
         <h2><?= htmlspecialchars($j['nome']) ?></h2>
         <div class="precos">

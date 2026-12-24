@@ -388,6 +388,7 @@ if (buscaUrl) {
     lojaAtual = alvo.dataset.loja + (parseInt(alvo.dataset.desconto, 10) >= 100 ? '-gratis' : '');
     document.querySelectorAll('.aba').forEach(a => a.classList.toggle('ativa', a.dataset.loja === lojaAtual));
   }
+  history.replaceState(null, '', location.pathname);
 }
 aplicar();
 

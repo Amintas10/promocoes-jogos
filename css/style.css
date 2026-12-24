@@ -166,3 +166,9 @@ body { animation: fundoZoom 20s ease-in-out infinite alternate; }
   .recentes-grade { grid-template-columns: 1fr 1fr; gap: 10px; }
 }
 @media (max-width: 380px) { .recentes-grade { grid-template-columns: 1fr; } }
+.carrossel-recentes .carrossel-palco { border-color: #22c55e88; box-shadow: 0 10px 30px #00000088, 0 0 0 1px #22c55e33; }
+.carrossel-recentes .ponto.ativo { background: #22c55e; }
+.selo-novo-slide {
+  padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  background: #22c55e; color: #052e16; text-transform: uppercase; letter-spacing: .04em;
+}

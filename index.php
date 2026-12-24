@@ -26,7 +26,10 @@ function preco($centavos) {
 // Cada oferta tem uma chave (loja + link). A lista de chaves com a data em que
 // cada uma apareceu pela primeira vez vai embutida no index.html gerado
 // (script#ofertas-estado), então a próxima geração sabe o que já estava na
-// lista e destaca só o que entrou recentemente (últimas 48 horas).
+// lista e destaca só o que acabou de entrar. Pedido de José em 24/12/2026:
+// o destaque dura no máximo 10 minutos da geração que detectou o jogo;
+// depois ele sai do carrossel de recentes e fica normal na lista da loja.
+// A expiração é feita no navegador (data-expira), mesmo sem recarregar.
 function chaveJogo($j) {
     return $j['loja'] . '|' . rtrim(trim($j['link']), '/');
 }
@@ -258,7 +261,7 @@ foreach ($jogos as &$j) {
     if (!isset($estado[$chave])) {
         $estado[$chave] = $estadoAnterior ? $agora : $agora - 3 * 86400;
     }
-    $j['novoNaLista'] = $j['desconto'] > 0 && ($agora - (int)$estado[$chave]) < 48 * 3600;
+    $j['novoNaLista'] = $j['desconto'] > 0 && ($agora - (int)$estado[$chave]) < 600;
     $j['primeiroVisto'] = (int)$estado[$chave];
 }
 unset($j);
@@ -277,7 +280,7 @@ usort($recentes, fn($a, $b) => ($b['primeiroVisto'] <=> $a['primeiroVisto']) ?: 
 <title>Promoções de Jogos — Steam, Epic e GOG em tempo real</title>
 <meta name="description" content="Jogos em promoção na Steam, Epic Games e GOG, com preço em reais e desconto, atualizados direto das lojas.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
-<link rel="stylesheet" href="css/style.css?v=20261224">
+<link rel="stylesheet" href="css/style.css?v=20261224b">
 </head>
 <body>
 <header>
@@ -316,34 +319,6 @@ usort($recentes, fn($a, $b) => ($b['primeiroVisto'] <=> $a['primeiroVisto']) ?: 
   </div>
 </header>
 
-<?php if ($recentes): ?>
-<section class="recentes" aria-label="Jogos recentes em promoções">
-  <h2 class="recentes-titulo">🆕 Jogos recentes em promoções</h2>
-  <p class="recentes-sub">Entraram em promoção nas últimas 48 horas na Steam, Epic Games ou GOG.</p>
-  <div class="recentes-grade">
-  <?php foreach (array_slice($recentes, 0, 24) as $j): ?>
-    <article class="jogo-recente">
-      <a href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
-        <span class="loja loja-<?= strtolower($j['loja']) ?>"><?= $j['loja'] === 'Epic' ? 'Epic Games' : $j['loja'] ?></span>
-        <span class="selo-novo">Novo</span>
-        <?php $imgRec = $j['imagem']; $headerRec = ''; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mRec)) { $headerRec = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mRec[1] . '/header.jpg'; $imgRec = preg_match('#/apps/\d+/[a-f0-9]{20,}/capsule#', $j['imagem']) ? preg_replace('#capsule_[^/?]+\.jpg#', 'capsule_616x353.jpg', strtok($j['imagem'], '?')) : 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mRec[1] . '/library_hero.jpg'; } ?>
-        <img src="<?= htmlspecialchars($imgRec) ?>" data-header="<?= htmlspecialchars($headerRec) ?>" data-reserva="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" loading="lazy" onerror="if(this.src.includes('library_hero')){var r=this.dataset.reserva||'';this.src=/capsule_[^/]+\.jpg/.test(r)?r.replace(/capsule_[^/?]+\.jpg/,'capsule_616x353.jpg').split('?')[0]:(this.dataset.header||r)}else if(this.src.includes('capsule_616x353'))this.src=this.src.replace('capsule_616x353.jpg','capsule_231x87.jpg');else if(this.src.includes('capsule_231x87')&&this.dataset.header)this.src=this.dataset.header;else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
-        <div class="info">
-          <h2><?= htmlspecialchars($j['nome']) ?></h2>
-          <div class="precos">
-            <span class="desconto<?= $j['desconto'] >= 90 && $j['desconto'] < 100 ? ' top' : '' ?>">-<?= $j['desconto'] ?>%</span>
-            <?php if ($j['antigo']): ?><span class="antigo"><?= htmlspecialchars($j['antigo']) ?></span><?php endif; ?>
-            <span class="novo"><?= htmlspecialchars($j['novo']) ?></span>
-          </div>
-        </div>
-      </a>
-    </article>
-  <?php endforeach; ?>
-  </div>
-  <?php if (count($recentes) > 24): ?><p class="recentes-sub">E mais <?= count($recentes) - 24 ?> jogos novos nas abas das lojas, marcados com o selo Novo.</p><?php endif; ?>
-</section>
-<?php endif; ?>
-
 <?php $destaques = array_values(array_filter($jogos, fn($j) => $j['desconto'] >= 90 && $j['desconto'] < 100)); ?>
 <?php if ($destaques): ?>
 <section class="carrossel" aria-label="Jogos em destaque com 90% ou mais de desconto">
@@ -366,25 +341,65 @@ usort($recentes, fn($a, $b) => ($b['primeiroVisto'] <=> $a['primeiroVisto']) ?: 
     <?php foreach ($destaques as $i => $j): ?><button type="button" class="ponto<?= $i === 0 ? ' ativo' : '' ?>" aria-label="Ir para destaque <?= $i + 1 ?>"></button><?php endforeach; ?>
   </div>
 </section>
+<?php endif; ?>
+
+<?php if ($recentes): ?>
+<section class="carrossel carrossel-recentes" aria-label="Jogos recentes em promoções">
+  <h2 class="carrossel-titulo recentes-titulo">🆕 Jogos recentes em promoções</h2>
+  <div class="carrossel-palco">
+    <?php foreach ($recentes as $i => $j): ?>
+    <?php $imgRec = $j['imagem']; $headerRec = ''; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mRec)) { $headerRec = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mRec[1] . '/header.jpg'; $imgRec = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mRec[1] . '/library_hero.jpg'; } ?>
+    <a class="slide<?= $i === 0 ? ' ativo' : '' ?>" data-expira="<?= $j['primeiroVisto'] + 600 ?>" href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
+      <img src="<?= htmlspecialchars($imgRec) ?>" data-header="<?= htmlspecialchars($headerRec) ?>" data-reserva="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" onerror="if(this.src.includes('library_hero')){var r=this.dataset.reserva||'';this.src=/capsule_[^/]+\.jpg/.test(r)?r.replace(/capsule_[^/?]+\.jpg/,'capsule_616x353.jpg').split('?')[0]:(this.dataset.header||r)}else if(this.src.includes('capsule_616x353'))this.src=this.src.replace('capsule_616x353.jpg','capsule_231x87.jpg');else if(this.src.includes('capsule_231x87')&&this.dataset.header)this.src=this.dataset.header;else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
+      <span class="slide-info">
+        <strong><?= htmlspecialchars($j['nome']) ?></strong>
+        <span class="slide-precos"><span class="selo-novo-slide">Novo</span> <span class="desconto<?= $j['desconto'] >= 90 && $j['desconto'] < 100 ? ' top' : '' ?>">-<?= $j['desconto'] ?>%</span><?php if ($j['antigo']): ?> <span class="antigo"><?= htmlspecialchars($j['antigo']) ?></span><?php endif; ?> <span class="novo"><?= htmlspecialchars($j['novo']) ?></span> <span class="slide-loja"><?= $j['loja'] === 'Epic' ? 'Epic Games' : $j['loja'] ?></span></span>
+      </span>
+    </a>
+    <?php endforeach; ?>
+    <button class="carrossel-btn anterior" type="button" aria-label="Jogo recente anterior">‹</button>
+    <button class="carrossel-btn proximo" type="button" aria-label="Próximo jogo recente">›</button>
+  </div>
+  <div class="carrossel-pontos">
+    <?php foreach ($recentes as $i => $j): ?><button type="button" class="ponto<?= $i === 0 ? ' ativo' : '' ?>" data-expira="<?= $j['primeiroVisto'] + 600 ?>" aria-label="Ir para jogo recente <?= $i + 1 ?>"></button><?php endforeach; ?>
+  </div>
+</section>
+<?php endif; ?>
+
 <script>
-(function () {
-  const slides = document.querySelectorAll('.carrossel .slide');
-  const pontos = document.querySelectorAll('.carrossel .ponto');
-  if (slides.length < 2) return;
+document.querySelectorAll('.carrossel').forEach(function (carrossel) {
   let atual = 0, timer;
+  const slides = () => [...carrossel.querySelectorAll('.slide')];
+  const pontos = () => [...carrossel.querySelectorAll('.ponto')];
   function mostrar(i) {
-    atual = (i + slides.length) % slides.length;
-    slides.forEach((s, k) => s.classList.toggle('ativo', k === atual));
-    pontos.forEach((p, k) => p.classList.toggle('ativo', k === atual));
+    const s = slides(), p = pontos();
+    if (!s.length) { carrossel.remove(); return; }
+    atual = ((i % s.length) + s.length) % s.length;
+    s.forEach((el, k) => el.classList.toggle('ativo', k === atual));
+    p.forEach((el, k) => el.classList.toggle('ativo', k === atual));
   }
   function girar() { clearInterval(timer); timer = setInterval(() => mostrar(atual + 1), 4000); }
-  document.querySelector('.carrossel .anterior').addEventListener('click', () => { mostrar(atual - 1); girar(); });
-  document.querySelector('.carrossel .proximo').addEventListener('click', () => { mostrar(atual + 1); girar(); });
-  pontos.forEach((p, k) => p.addEventListener('click', () => { mostrar(k); girar(); }));
+  carrossel.querySelector('.anterior')?.addEventListener('click', () => { mostrar(atual - 1); girar(); });
+  carrossel.querySelector('.proximo')?.addEventListener('click', () => { mostrar(atual + 1); girar(); });
+  pontos().forEach((p, k) => p.addEventListener('click', () => { mostrar(k); girar(); }));
   girar();
+});
+
+// Jogos recentes: destaque por no maximo 10 minutos da deteccao, depois somem
+// do carrossel e perdem o selo Novo (continuam normais nas listas das lojas).
+(function () {
+  function expirar() {
+    const agora = Date.now() / 1000;
+    document.querySelectorAll('[data-expira]').forEach(el => {
+      if (parseInt(el.dataset.expira, 10) <= agora) el.remove();
+    });
+    const recentes = document.querySelector('.carrossel-recentes');
+    if (recentes && !recentes.querySelector('.slide')) recentes.remove();
+  }
+  expirar();
+  setInterval(expirar, 5000);
 })();
 </script>
-<?php endif; ?>
 
 <main id="lista">
 <?php if (!$jogos): ?>
@@ -394,7 +409,7 @@ usort($recentes, fn($a, $b) => ($b['primeiroVisto'] <=> $a['primeiroVisto']) ?: 
   <article class="jogo"<?= ($j['loja'] !== 'Steam' || $j['desconto'] >= 100 || $j['desconto'] <= 0) ? ' hidden' : '' ?> data-loja="<?= $j['loja'] ?>" data-nome="<?= htmlspecialchars(mb_strtolower($j['nome'])) ?>" data-desconto="<?= $j['desconto'] ?>" data-preco="<?= $j['precoCentavos'] ?>">
     <a href="<?= htmlspecialchars($j['link']) ?>" target="_blank" rel="noopener">
       <span class="loja loja-<?= strtolower($j['loja']) ?>"><?= $j['loja'] === 'Epic' ? 'Epic Games' : $j['loja'] ?></span>
-      <?php if (!empty($j['novoNaLista'])): ?><span class="selo-novo">Novo</span><?php endif; ?>
+      <?php if (!empty($j['novoNaLista'])): ?><span class="selo-novo" data-expira="<?= $j['primeiroVisto'] + 600 ?>">Novo</span><?php endif; ?>
       <?php $imgCard = $j['imagem']; $headerCard = ''; if ($j['loja'] === 'Steam' && preg_match('#/app/(\d+)/#', $j['link'], $mCard)) { $headerCard = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mCard[1] . '/header.jpg'; $imgCard = preg_match('#/apps/\d+/[a-f0-9]{20,}/capsule#', $j['imagem']) ? preg_replace('#capsule_[^/?]+\.jpg#', 'capsule_616x353.jpg', strtok($j['imagem'], '?')) : 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' . $mCard[1] . '/library_hero.jpg'; } ?>
       <img src="<?= htmlspecialchars($imgCard) ?>" data-header="<?= htmlspecialchars($headerCard) ?>" data-reserva="<?= htmlspecialchars($j['imagem']) ?>" alt="<?= htmlspecialchars($j['nome']) ?>" loading="lazy" onerror="if(this.src.includes('library_hero')){var r=this.dataset.reserva||'';this.src=/capsule_[^/]+\.jpg/.test(r)?r.replace(/capsule_[^/?]+\.jpg/,'capsule_616x353.jpg').split('?')[0]:(this.dataset.header||r)}else if(this.src.includes('capsule_616x353'))this.src=this.src.replace('capsule_616x353.jpg','capsule_231x87.jpg');else if(this.src.includes('capsule_231x87')&&this.dataset.header)this.src=this.dataset.header;else if(this.dataset.reserva&&this.src!==this.dataset.reserva)this.src=this.dataset.reserva;else this.onerror=null">
       <div class="info">
